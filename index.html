@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Felipe López Hernández</title>
+<meta name="description" content="Felipe López Hernández — ingeniero de backend en Ciudad de México. Pagos, infraestructura y productos de IA.">
+<script>
+  // Pick language and theme before the page paints, so it does not flash.
+  (function () {
+    var d = document.documentElement, lang, theme;
+    try { lang = localStorage.getItem('lang'); theme = localStorage.getItem('theme'); } catch (e) {}
+    var q = location.search;
+    var ql = /[?&]lang=(es|en)/.exec(q), qt = /[?&]theme=(day|night)/.exec(q);
+    if (ql) lang = ql[1]; if (qt) theme = qt[1];
+    if (!lang) lang = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+    if (!theme) theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+    d.dataset.lang = lang; d.lang = lang; d.dataset.theme = theme;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Background: the sky (full screen) and Iztaccíhuatl and Popocatépetl seen from Mexico City (bottom of the screen) -->
+<svg class="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="sky-top"/>
+      <stop offset="1" class="sky-bottom"/>
+    </linearGradient>
+    <linearGradient id="meteor-tail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-140" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g class="stars"></g>
+  <g class="meteors"></g>
+  <circle class="orb" cx="1430" cy="150" r="30"/>
+  <g class="clouds" filter="url(#soft)"></g>
+</svg>
+
+<svg class="landscape" viewBox="0 0 1600 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <path class="ridge-far" d="M0,440 C120,415 220,425 300,410 C420,390 520,420 640,415 C820,405 980,420 1120,410 C1300,398 1450,420 1600,405 L1600,600 L0,600 Z"/>
+
+  <g transform="translate(320,88) scale(0.8)">
+    <!-- Iztaccíhuatl ("the sleeping woman"), north to south: head, chest (highest), knees, feet -->
+    <path class="izta" d="M150,440 L230,415 L290,385 L335,352 L362,330 L380,312 L398,300 L410,292 L424,289 L436,294 L446,304 L458,312 L470,309 L486,296 L505,282 L520,268 L534,262 L546,254 L560,250 L574,246 L590,249 L604,244 L620,250 L636,258 L650,266 L664,274 L676,280 L690,272 L702,262 L712,258 L724,266 L738,276 L752,286 L768,300 L780,298 L792,304 L808,318 L840,342 L880,372 L930,405 L990,440 Z"/>
+    <path class="snow" d="M380,312 L398,300 L410,292 L424,289 L436,294 L446,304 L458,312 L470,309 L486,296 L505,282 L520,268 L534,262 L546,254 L560,250 L574,246 L590,249 L604,244 L620,250 L636,258 L650,266 L664,274 L676,280 L690,272 L702,262 L712,258 L724,266 L738,276 L752,286 L768,300 L780,298 L792,304 L808,318 L796,322 L784,316 L772,322 L760,310 L748,302 L736,296 L724,300 L712,288 L700,300 L690,292 L676,298 L664,290 L650,296 L636,284 L622,290 L606,280 L592,290 L578,276 L562,290 L548,282 L534,296 L520,290 L506,304 L492,300 L478,316 L466,318 L452,322 L440,314 L426,320 L412,316 L398,326 L384,324 Z"/>
+
+    <!-- Popocatépetl -->
+    <path class="popo" d="M860,440 Q1080,360 1130,208 L1190,210 Q1240,370 1480,440 Z"/>
+    <path class="snow" d="M1098,275 Q1120,245 1130,208 L1190,210 Q1200,245 1222,280 L1208,274 L1194,290 L1180,272 L1164,292 L1150,274 L1134,294 L1120,276 L1108,288 Z"/>
+    <g class="smoke">
+      <circle cx="1160" cy="200" r="9"/>
+      <circle cx="1160" cy="200" r="9"/>
+      <circle cx="1160" cy="200" r="9"/>
+      <circle cx="1160" cy="200" r="9"/>
+    </g>
+  </g>
+
+  <path class="hills" d="M0,470 C150,440 300,455 450,445 C600,435 750,460 900,450 C1050,440 1250,455 1400,445 C1500,440 1550,450 1600,445 L1600,600 L0,600 Z"/>
+  <g class="city"></g>
+</svg>
+
+<nav class="controls">
+  <button id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language"><span lang="es">English</span><span lang="en">Español</span></button>
+  <button id="theme-toggle" type="button"><span class="when-day"><span lang="es">noche</span><span lang="en">night</span></span><span class="when-night"><span lang="es">día</span><span lang="en">day</span></span></button>
+</nav>
+
+<main>
+  <section class="intro">
+    <h1>Felipe López Hernández</h1>
+    <p class="tagline">
+      <span lang="es">Ingeniero de backend · pagos, infraestructura e IA</span>
+      <span lang="en">Backend engineer · payments, infrastructure and AI</span>
+    </p>
+
+    <div class="message">
+      <p lang="es">
+        Hago software desde hace más de 12 años, casi siempre del lado del servidor.
+        En <strong>Cuenca</strong> implementé el núcleo del conector directo a <strong>SPEI</strong>,
+        certificado por Banco de México y con transferencias reales en producción.
+        Después fui ingeniero fundador en <strong>Imperfect</strong>, un coach de entrenamiento con IA.
+      </p>
+      <p lang="en">
+        I have been building software for more than 12 years, mostly on the server side.
+        At <strong>Cuenca</strong> I built the core of the direct connector to <strong>SPEI</strong>
+        (Mexico's interbank transfer system), certified by Banco de México and moving real money in production.
+        Then I was a founding engineer at <strong>Imperfect</strong>, an AI training coach.
+      </p>
+      <p lang="es">Vivo en la Ciudad de México. Cuando no estoy programando, estoy en la montaña.</p>
+      <p lang="en">I live in Mexico City. When I'm not coding, I'm in the mountains.</p>
+    </div>
+
+    <ul class="links">
+      <li><span class="label">GitHub</span><a href="https://github.com/felipao-mx">felipao-mx</a></li>
+      <li><span class="label">LinkedIn</span><a href="https://www.linkedin.com/in/felipe-l%C3%B3pez-hern%C3%A1ndez-7a238212a">Felipe López Hernández</a></li>
+    </ul>
+
+  </section>
+
+  <footer>
+    <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl.</span>
+    <span lang="en">In the background: Iztaccíhuatl and Popocatépetl.</span>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
