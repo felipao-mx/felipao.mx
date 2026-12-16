@@ -115,8 +115,9 @@
 </svg>
 
 <nav class="controls">
+  <!-- Filled by script.js: the time in Mexico City, so visitors far away understand why the sky is dark or light -->
+  <span class="clock"><span lang="es"></span><span lang="en"></span></span>
   <button id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language"><span lang="es">English</span><span lang="en">Español</span></button>
-  <button id="theme-toggle" type="button"><span class="when-day"><span lang="es">noche</span><span lang="en">night</span></span><span class="when-night"><span lang="es">día</span><span lang="en">day</span></span></button>
 </nav>
 
 <main>
@@ -152,10 +153,10 @@
   </section>
 
   <footer>
-    <!-- Filled by script.js: the time in Mexico City, so visitors far away understand why the sky is dark or light -->
-    <p class="clock"><span lang="es"></span><span lang="en"></span></p>
-    <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl.</span>
-    <span lang="en">In the background: Iztaccíhuatl and Popocatépetl.</span>
+    <div class="note">
+      <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl.</span>
+      <span lang="en">In the background: Iztaccíhuatl and Popocatépetl.</span>
+    </div>
   </footer>
 </main>
 

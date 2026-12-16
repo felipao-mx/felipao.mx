@@ -185,7 +185,10 @@ body {
   gap: 0.4rem;
   z-index: 2;
 }
-.controls button {
+.controls button,
+.controls .clock {
+  display: inline-flex;
+  align-items: center;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -195,13 +198,16 @@ body {
   border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
   border-radius: 999px;
   padding: 0 0.9rem;
-  cursor: pointer;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
+.controls button { cursor: pointer; }
+.controls .clock {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* digits of equal width, so the text does not jump each minute */
+}
+.controls .clock:not(.ready) { display: none; } /* shown once script.js has filled it */
 .controls button:hover { border-color: var(--accent); }
-[data-theme="day"] .when-night,
-[data-theme="night"] .when-day { display: none; }
 
 /* ---------- content ---------- */
 main {
@@ -257,20 +263,13 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .links a { overflow-wrap: anywhere; }
 
-/* On phones the footer ends the page: scrolling to the bottom leaves the volcanoes clear */
+/* On phones the note sits under the links, over plain sky. The space below it lets
+   the visitor scroll until the volcanoes are clear of text. */
 footer {
-  padding: calc(50vw + 1rem) 1rem 0.6rem;
-  text-align: center;
+  padding: 1.25rem 0 calc(50vw + 1rem);
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--snow);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-.clock {
-  margin: 0 0 0.15rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums; /* digits of equal width, so the text does not jump each minute */
+  color: var(--muted);
 }
 
 /* ---------- wider screens ---------- */
@@ -278,13 +277,23 @@ footer {
 /* Phone turned sideways, tablets, laptops: the full wide landscape */
 @media (orientation: landscape) {
   .landscape { height: 62vh; }
-  footer { padding-top: 62vh; }
+  footer { padding-bottom: 62vh; }
 }
 
 /* Big landscape screens: everything fits, so the footer stays in the corner */
 @media (orientation: landscape) and (min-height: 600px) {
-  footer { position: fixed; left: 1rem; right: 1rem; bottom: 0.5rem; padding: 0; }
+  footer { position: fixed; left: 1rem; right: 1rem; bottom: 0.5rem; padding: 0; text-align: center; }
   .controls { position: fixed; }
+  /* Here the note sits over the city lights: a small frosted card, like the buttons, keeps it clear */
+  .note {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+    border-radius: 999px;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
 }
 
 @media (min-width: 640px) {

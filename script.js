@@ -129,7 +129,6 @@
   function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
   // Day, night, sunrise and sunset change by themselves with the sun over Mexico City.
-  // The button flips day/night only until the next change; it is not saved.
   var last = window.sunState(window.now());
   function followSun() {
     if ('themeLocked' in d.dataset) return;
@@ -141,15 +140,16 @@
     }
   }
 
-  // A small clock in the footer with the time in Mexico City.
+  // A small clock next to the buttons with the time in Mexico City.
   var clockEs = document.querySelector('.clock [lang="es"]');
   var clockEn = document.querySelector('.clock [lang="en"]');
   function updateClock() {
     var now = window.now(), tz = 'America/Mexico_City';
     var es = now.toLocaleTimeString('es-MX', { timeZone: tz, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
     var en = now.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).toLowerCase();
-    clockEs.textContent = 'En la Ciudad de México ' + (parseInt(es, 10) === 1 ? 'es la ' : 'son las ') + es + '.';
-    clockEn.textContent = 'In Mexico City it is ' + en + '.';
+    clockEs.textContent = 'CDMX · ' + es;
+    clockEn.textContent = 'Mexico City · ' + en;
+    clockEs.parentNode.classList.add('ready');
   }
 
   // Run once now, then at the start of every minute, so the clock never shows the wrong minute.
@@ -160,11 +160,6 @@
   }
   tick();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { followSun(); updateClock(); } });
-
-  document.getElementById('theme-toggle').addEventListener('click', function () {
-    d.dataset.theme = d.dataset.theme === 'night' ? 'day' : 'night';
-    d.dataset.sky = ''; // a manual choice shows the plain day or night sky
-  });
 
   document.getElementById('lang-toggle').addEventListener('click', function () {
     var next = d.dataset.lang === 'es' ? 'en' : 'es';
