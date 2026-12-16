@@ -43,7 +43,7 @@
   // Pick language and theme before the page paints, so it does not flash.
   (function () {
     var d = document.documentElement, lang, theme, sun = window.sunState(window.now());
-    try { lang = localStorage.getItem('lang'); localStorage.removeItem('theme'); } catch (e) {}
+    try { lang = localStorage.getItem('lang'); } catch (e) {}
     var q = location.search;
     var ql = /[?&]lang=(es|en)/.exec(q), qt = /[?&]theme=(day|night)/.exec(q);
     if (ql) lang = ql[1];
@@ -75,9 +75,8 @@
       <stop offset="0" class="glow-in"/>
       <stop offset="1" class="glow-out"/>
     </radialGradient>
-    <!-- A fixed area for the blur, bigger than the sky: a % area follows the clouds' starting box
-         and does not follow them as they move, so they looked cut -->
-    <filter id="soft" filterUnits="userSpaceOnUse" x="-700" y="-100" width="3000" height="1100">
+    <!-- Set on each cloud (script.js), so the blur area moves with its own cloud -->
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="4"/>
     </filter>
   </defs>
@@ -85,10 +84,10 @@
   <g class="stars"></g>
   <g class="meteors"></g>
   <g class="sun">
-    <circle class="glow" cx="1430" cy="150" r="160" fill="url(#glow)"/>
+    <circle cx="1430" cy="150" r="160" fill="url(#glow)"/>
     <circle class="orb" cx="1430" cy="150" r="30"/>
   </g>
-  <g class="clouds" filter="url(#soft)"></g>
+  <g class="clouds"></g>
 </svg>
 
 <svg class="landscape" viewBox="0 0 1600 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">

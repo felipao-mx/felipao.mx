@@ -57,7 +57,7 @@
     var g = el('g', {}, clouds);
     var size = 0.6 + Math.random() * 0.9;
     var y = 120 + Math.random() * 340;
-    var inner = el('g', { transform: 'translate(0,' + y.toFixed(0) + ') scale(' + size.toFixed(2) + ')' }, g);
+    var inner = el('g', { transform: 'translate(0,' + y.toFixed(0) + ') scale(' + size.toFixed(2) + ')', filter: 'url(#soft)' }, g);
     // A long flat base with soft puffs on top
     var width = 180 + Math.random() * 140;
     el('ellipse', { cx: 0, cy: 0, rx: (width / 2).toFixed(0), ry: 14 }, inner);
@@ -125,22 +125,15 @@
   fitLandscape();
   if (portrait.addEventListener) portrait.addEventListener('change', fitLandscape);
 
-  // Toggles
-  function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
-
   // Day, night, sunrise and sunset change by themselves with the sun over Mexico City.
-  var last = window.sunState(window.now());
   function followSun() {
     if ('themeLocked' in d.dataset) return;
     var sun = window.sunState(window.now());
-    if (sun.theme !== last.theme || sun.sky !== last.sky) {
-      last = sun;
-      d.dataset.theme = sun.theme;
-      d.dataset.sky = sun.sky;
-    }
+    d.dataset.theme = sun.theme;
+    d.dataset.sky = sun.sky;
   }
 
-  // A small clock next to the buttons with the time in Mexico City.
+  // A small clock next to the language button with the time in Mexico City.
   var clockEs = document.querySelector('.clock [lang="es"]');
   var clockEn = document.querySelector('.clock [lang="en"]');
   function updateClock() {
@@ -161,10 +154,11 @@
   tick();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { followSun(); updateClock(); } });
 
+  // Language button
   document.getElementById('lang-toggle').addEventListener('click', function () {
     var next = d.dataset.lang === 'es' ? 'en' : 'es';
     d.dataset.lang = next;
     d.lang = next;
-    save('lang', next);
+    try { localStorage.setItem('lang', next); } catch (e) {}
   });
 })();

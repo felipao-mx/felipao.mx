@@ -17,6 +17,8 @@
   --accent: #a8462a;
   --stars: 0;
   --cloud: rgba(255, 255, 255, 0.6);
+  --line: color-mix(in srgb, var(--text) 15%, transparent); /* thin borders and dividers */
+  --land-h: 50vw; /* height of the landscape at the bottom; the footer leaves this much room */
 }
 
 [data-theme="night"] {
@@ -133,13 +135,15 @@ body {
 }
 .sky { top: 0; height: 100%; }
 /* Phone (portrait): a 2:1 band at the bottom, cropped to the two volcanoes by script.js */
-.landscape { bottom: 0; height: 50vw; }
+.landscape { bottom: 0; height: var(--land-h); }
 
 .sky-top { stop-color: var(--sky-top); }
 .sky-bottom { stop-color: var(--sky-bottom); }
+/* Colors fade when the sky changes */
+.sky *, .landscape * { transition: fill 0.6s, stop-color 0.6s; }
 .orb { fill: var(--orb); opacity: var(--orb-opacity, 1); transition: fill 0.6s, opacity 0.6s; }
 .sun { transform: translateY(var(--orb-y, 0px)); transition: transform 1.5s ease; }
-.glow-in { stop-color: var(--glow, transparent); transition: stop-color 0.6s; }
+.glow-in { stop-color: var(--glow, transparent); }
 .glow-out { stop-color: var(--glow, transparent); stop-opacity: 0; }
 .ridge-far { fill: var(--ridge-far); }
 .izta { fill: var(--izta); }
@@ -150,10 +154,9 @@ body {
 .city .win { fill: var(--window); }
 .stars { opacity: var(--stars); transition: opacity 0.6s; }
 .stars circle { fill: #fff; }
-.clouds g { fill: var(--cloud); transition: fill 0.6s; }
+.clouds g { fill: var(--cloud); }
 .meteors line { stroke: url(#meteor-tail); stroke-width: 2; stroke-linecap: round; }
 
-.landscape * { transition: fill 0.6s, stop-color 0.6s; }
 
 .smoke circle {
   fill: var(--smoke);
@@ -195,7 +198,7 @@ body {
   min-height: 2.25rem;
   color: var(--text);
   background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 0.9rem;
   -webkit-backdrop-filter: blur(6px);
@@ -243,14 +246,14 @@ a:hover { text-decoration-thickness: 2px; }
   list-style: none;
   padding: 0;
   margin: 1.5rem 0 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border-top: 1px solid var(--line);
 }
 .links li {
   display: flex;
   align-items: baseline;
   gap: 1rem;
   padding: 0.75rem 0; /* big enough to tap */
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border-bottom: 1px solid var(--line);
 }
 .links .label {
   width: 5rem;
@@ -266,7 +269,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* On phones the note sits under the links, over plain sky. The space below it lets
    the visitor scroll until the volcanoes are clear of text. */
 footer {
-  padding: 1.25rem 0 calc(50vw + 1rem);
+  padding: 1.25rem 0 calc(var(--land-h) + 1rem);
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--muted);
@@ -276,8 +279,7 @@ footer {
 
 /* Phone turned sideways, tablets, laptops: the full wide landscape */
 @media (orientation: landscape) {
-  .landscape { height: 62vh; }
-  footer { padding-bottom: 62vh; }
+  :root { --land-h: 62vh; }
 }
 
 /* Big landscape screens: everything fits, so the footer stays in the corner */
@@ -289,7 +291,7 @@ footer {
     display: inline-block;
     padding: 0.35rem 0.75rem;
     background: var(--paper);
-    border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+    border: 1px solid var(--line);
     border-radius: 999px;
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
@@ -306,5 +308,8 @@ footer {
   .message { max-width: 36rem; }
   .links { max-width: 30rem; }
   .tagline { font-size: 1.05rem; }
+}
+
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
   footer { left: auto; text-align: right; }
 }
