@@ -7,15 +7,49 @@
 <title>Felipe López Hernández</title>
 <meta name="description" content="Felipe López Hernández — ingeniero de backend en Ciudad de México. Pagos, infraestructura y productos de IA.">
 <script>
+  // The sky follows the real sun over Mexico City.
+  // theme: 'day' while the sun is up, 'night' after sunset.
+  // sky: 'dawn' or 'dusk' while the sun is near the horizon (from 6° below to 6° above), else ''.
+  // script.js calls it again every minute.
+  window.sunState = function (now) {
+    var rad = Math.PI / 180, lat = 19.43 * rad, lon = -99.13;
+    var t = now.getTime() / 86400000 - 10957.5;                  // days since 1 Jan 2000, 12:00 UTC
+    var g = (357.529 + 0.98560028 * t) * rad;                    // sun's mean anomaly
+    var L = (280.459 + 0.98564736 * t + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad;
+    var e = (23.439 - 0.00000036 * t) * rad;                     // tilt of the Earth
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+    var dec = Math.asin(Math.sin(e) * Math.sin(L));
+    var h = ((18.697374558 + 24.06570982441908 * t) * 15 + lon) * rad - ra; // hour angle
+    var alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(h)) / rad;
+    var morning = Math.sin(h) < 0; // the sun has not reached its highest point yet
+    return {
+      theme: alt > -0.833 ? 'day' : 'night', // -0.833°: the moment the top of the sun touches the horizon
+      sky: alt > -6 && alt < 6 ? (morning ? 'dawn' : 'dusk') : ''
+    };
+  };
+
+  // window.now() is the current time. ?time=18:10 pretends it is that time in Mexico City
+  // (to test sunrise and sunset); the clock keeps running from there.
+  (function () {
+    var offset = 0, qm = /[?&]time=(\d{1,2}):(\d{2})/.exec(location.search);
+    if (qm) {
+      var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }); // 2026-12-15
+      var hh = ('0' + qm[1]).slice(-2);
+      offset = Date.parse(today + 'T' + hh + ':' + qm[2] + ':00-06:00') - Date.now(); // Mexico City is UTC-6 all year
+    }
+    window.now = function () { return new Date(Date.now() + offset); };
+  })();
+
   // Pick language and theme before the page paints, so it does not flash.
   (function () {
-    var d = document.documentElement, lang, theme;
-    try { lang = localStorage.getItem('lang'); theme = localStorage.getItem('theme'); } catch (e) {}
+    var d = document.documentElement, lang, theme, sun = window.sunState(window.now());
+    try { lang = localStorage.getItem('lang'); localStorage.removeItem('theme'); } catch (e) {}
     var q = location.search;
     var ql = /[?&]lang=(es|en)/.exec(q), qt = /[?&]theme=(day|night)/.exec(q);
-    if (ql) lang = ql[1]; if (qt) theme = qt[1];
+    if (ql) lang = ql[1];
+    if (qt) { theme = qt[1]; d.dataset.themeLocked = ''; } // ?theme= turns the automatic change off
     if (!lang) lang = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
-    if (!theme) theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+    if (!theme) { theme = sun.theme; d.dataset.sky = sun.sky; }
     d.dataset.lang = lang; d.lang = lang; d.dataset.theme = theme;
   })();
 </script>
@@ -37,14 +71,23 @@
       <stop offset="0" stop-color="#fff" stop-opacity="1"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+    <radialGradient id="glow">
+      <stop offset="0" class="glow-in"/>
+      <stop offset="1" class="glow-out"/>
+    </radialGradient>
+    <!-- A fixed area for the blur, bigger than the sky: a % area follows the clouds' starting box
+         and does not follow them as they move, so they looked cut -->
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-700" y="-100" width="3000" height="1100">
       <feGaussianBlur stdDeviation="4"/>
     </filter>
   </defs>
   <rect width="1600" height="900" fill="url(#sky)"/>
   <g class="stars"></g>
   <g class="meteors"></g>
-  <circle class="orb" cx="1430" cy="150" r="30"/>
+  <g class="sun">
+    <circle class="glow" cx="1430" cy="150" r="160" fill="url(#glow)"/>
+    <circle class="orb" cx="1430" cy="150" r="30"/>
+  </g>
   <g class="clouds" filter="url(#soft)"></g>
 </svg>
 
@@ -109,6 +152,8 @@
   </section>
 
   <footer>
+    <!-- Filled by script.js: the time in Mexico City, so visitors far away understand why the sky is dark or light -->
+    <p class="clock"><span lang="es"></span><span lang="en"></span></p>
     <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl.</span>
     <span lang="en">In the background: Iztaccíhuatl and Popocatépetl.</span>
   </footer>

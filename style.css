@@ -39,6 +39,70 @@
   --cloud: rgba(170, 182, 215, 0.12);
 }
 
+/* Sunrise and sunset. The volcanoes are to the east of the city, so:
+   - at sunrise the sun comes up behind them, low and orange;
+   - at sunset the sun is behind the viewer (to the west), out of the picture, and its last light
+     paints the snow pink ("alpenglow"). */
+
+/* Sunrise, sun just above the horizon */
+[data-theme="day"][data-sky="dawn"] {
+  --sky-top: #7c9dd0;
+  --sky-bottom: #f8c79b;
+  --orb: #ffd79a;
+  --orb-y: 300px;
+  --glow: rgba(255, 186, 112, 0.6);
+  --ridge-far: #b5a8b9;
+  --izta: #7d7d9d;
+  --popo: #747697;
+  --snow: #ffe6d6;
+  --hills: #5d6565;
+  --cloud: rgba(255, 226, 204, 0.6);
+}
+
+/* Just before sunrise: still dark above, a warm band over the volcanoes */
+[data-theme="night"][data-sky="dawn"] {
+  --sky-top: #1e2b5a;
+  --sky-bottom: #e7a07c;
+  --orb-opacity: 0;
+  --glow: rgba(255, 168, 108, 0.45);
+  --orb-y: 330px;
+  --ridge-far: #3d3e64;
+  --izta: #303259;
+  --popo: #2b2d53;
+  --snow: #a6abd0;
+  --hills: #1c2135;
+  --city: #111523;
+  --stars: 0.35;
+  --cloud: rgba(240, 170, 140, 0.25);
+}
+
+/* Sunset, sun still up behind the viewer: pink snow */
+[data-theme="day"][data-sky="dusk"] {
+  --sky-top: #6e90c8;
+  --sky-bottom: #f4b6a2;
+  --orb-opacity: 0;
+  --ridge-far: #a99bb2;
+  --izta: #887c9c;
+  --popo: #7f7496;
+  --snow: #ffc6b0;
+  --hills: #5a5c5e;
+  --cloud: rgba(255, 205, 190, 0.65);
+}
+
+/* Just after sunset: a pink band above the volcanoes, the city lights come on */
+[data-theme="night"][data-sky="dusk"] {
+  --sky-top: #1b2452;
+  --sky-bottom: #b47c96;
+  --ridge-far: #3e3a5f;
+  --izta: #35325b;
+  --popo: #2f2d55;
+  --snow: #caa8c4;
+  --hills: #1a1e2e;
+  --city: #10131f;
+  --stars: 0.3;
+  --cloud: rgba(220, 160, 185, 0.2);
+}
+
 * { box-sizing: border-box; }
 
 /* Mobile first: these are the phone styles. Bigger screens add to them at the end. */
@@ -73,7 +137,10 @@ body {
 
 .sky-top { stop-color: var(--sky-top); }
 .sky-bottom { stop-color: var(--sky-bottom); }
-.orb { fill: var(--orb); }
+.orb { fill: var(--orb); opacity: var(--orb-opacity, 1); transition: fill 0.6s, opacity 0.6s; }
+.sun { transform: translateY(var(--orb-y, 0px)); transition: transform 1.5s ease; }
+.glow-in { stop-color: var(--glow, transparent); transition: stop-color 0.6s; }
+.glow-out { stop-color: var(--glow, transparent); stop-opacity: 0; }
 .ridge-far { fill: var(--ridge-far); }
 .izta { fill: var(--izta); }
 .popo { fill: var(--popo); }
@@ -198,6 +265,12 @@ footer {
   font-weight: 500;
   color: var(--snow);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.clock {
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums; /* digits of equal width, so the text does not jump each minute */
 }
 
 /* ---------- wider screens ---------- */
