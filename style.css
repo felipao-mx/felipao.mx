@@ -105,6 +105,38 @@
   --cloud: rgba(220, 160, 185, 0.2);
 }
 
+/* ---------- weather ----------
+   Bad weather mixes gray into the colors above, so it works at any time of the day.
+   --gloom: how much gray in the sky. --haze: how much in the volcanoes (far away).
+   --haze-near: how much in the hills and the city. --clear: 1 shows the sun and stars, 0 hides them. */
+:root {
+  --gray: #b4bec8;
+  --cloud-gray: rgba(126, 139, 153, 0.55);
+  --rain: rgb(66, 84, 104);
+  --gloom: 0%;
+  --haze: 0%;
+  --haze-near: 0%;
+  --clear: 1;
+  --sky-low: color-mix(in srgb, var(--gray) var(--gloom), var(--sky-bottom)); /* the page background uses it too */
+}
+[data-theme="night"] {
+  --gray: #1f2637;
+  --cloud-gray: rgba(84, 94, 122, 0.4);
+  --rain: rgb(198, 212, 236);
+}
+[data-weather="thin"] { --gloom: 25%; --haze: 5%; --clear: 0.8; } /* high thin clouds: a paler sky, but the sun still shines */
+[data-weather="overcast"] { --gloom: 75%; --haze: 25%; --haze-near: 5%; --clear: 0; }
+[data-weather="rain"] { --gloom: 88%; --haze: 50%; --haze-near: 15%; --clear: 0; }
+[data-weather="storm"] { --gloom: 95%; --haze: 45%; --haze-near: 5%; --clear: 0; }
+[data-weather="fog"] { --gloom: 92%; --haze: 85%; --haze-near: 50%; --clear: 0; }
+
+/* Darker small text and links, to stay easy to read over a gray day sky */
+[data-theme="day"]:is([data-weather="overcast"], [data-weather="rain"], [data-weather="storm"], [data-weather="fog"]) {
+  --muted: #3d4751;
+  --accent: #7d2c15;
+}
+[data-theme="day"][data-weather="storm"] { --gray: #a3aeb9; }
+
 * { box-sizing: border-box; }
 
 /* Mobile first: these are the phone styles. Bigger screens add to them at the end. */
@@ -116,7 +148,7 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text);
-  background: var(--sky-bottom);
+  background: var(--sky-low);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
@@ -137,26 +169,46 @@ body {
 /* Phone (portrait): a 2:1 band at the bottom, cropped to the two volcanoes by script.js */
 .landscape { bottom: 0; height: var(--land-h); }
 
-.sky-top { stop-color: var(--sky-top); }
-.sky-bottom { stop-color: var(--sky-bottom); }
+.sky-top { stop-color: color-mix(in srgb, var(--gray) var(--gloom), var(--sky-top)); }
+.sky-bottom { stop-color: var(--sky-low); }
 /* Colors fade when the sky changes */
 .sky *, .landscape * { transition: fill 0.6s, stop-color 0.6s; }
 .orb { fill: var(--orb); opacity: var(--orb-opacity, 1); transition: fill 0.6s, opacity 0.6s; }
-.sun { transform: translateY(var(--orb-y, 0px)); transition: transform 1.5s ease; }
+.sun { transform: translateY(var(--orb-y, 0px)); opacity: var(--clear); transition: transform 1.5s ease, opacity 0.6s; }
 .glow-in { stop-color: var(--glow, transparent); }
 .glow-out { stop-color: var(--glow, transparent); stop-opacity: 0; }
-.ridge-far { fill: var(--ridge-far); }
-.izta { fill: var(--izta); }
-.popo { fill: var(--popo); }
-.snow { fill: var(--snow); }
-.hills { fill: var(--hills); }
-.city rect { fill: var(--city); }
+/* Each part sets its color (--paint), and one rule mixes in the gray. --mist: how much, if not --haze */
+.ridge-far { --paint: var(--ridge-far); }
+.izta { --paint: var(--izta); }
+.popo { --paint: var(--popo); }
+.snow { --paint: var(--snow); }
+.hills { --paint: var(--hills); --mist: var(--haze-near); }
+.city rect { --paint: var(--city); --mist: var(--haze-near); }
+.ridge-far, .izta, .popo, .snow, .hills, .city rect {
+  fill: color-mix(in srgb, var(--gray) var(--mist, var(--haze)), var(--paint));
+}
 .city .win { fill: var(--window); }
-.stars { opacity: var(--stars); transition: opacity 0.6s; }
+.stars { opacity: calc(var(--stars) * var(--clear)); transition: opacity 0.6s; }
 .stars circle { fill: #fff; }
-.clouds g { fill: var(--cloud); }
+.wisps g { fill: var(--cloud); }
+.clouds g { fill: color-mix(in srgb, var(--cloud-gray) var(--gloom), var(--cloud)); }
+.meteors { opacity: var(--clear); }
 .meteors line { stroke: url(#meteor-tail); stroke-width: 2; stroke-linecap: round; }
+.lightning rect { fill: rgba(235, 240, 255, 0.35); }
+.lightning path { fill: none; stroke: #fffbe8; stroke-width: 3; stroke-linejoin: round; }
 
+.rain {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--rain); /* script.js reads the color of the drops from here */
+}
+[data-weather="rain"] .rain,
+[data-weather="storm"] .rain { display: block; }
 
 .smoke circle {
   fill: var(--smoke);
