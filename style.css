@@ -159,13 +159,16 @@ body {
 
 /* ---------- landscape ---------- */
 .sky,
-.landscape {
+.landscape,
+.rain {
   position: fixed;
   left: 0;
   width: 100%;
   z-index: -1;
 }
-.sky { top: 0; height: 100%; }
+/* 100vh, not 100%: on phones 100% changes when the address bar hides while scrolling, and the stars would move.
+   script.js measures these elements, so the size is only written here. */
+.sky, .rain { top: 0; height: 100vh; }
 /* Phone (portrait): a 2:1 band at the bottom, cropped to the two volcanoes by script.js */
 .landscape { bottom: 0; height: var(--land-h); }
 
@@ -209,11 +212,6 @@ body {
 
 .rain {
   display: none;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
   pointer-events: none;
   color: var(--rain); /* script.js reads the color of the drops from here */
 }
