@@ -51,6 +51,25 @@
     if (!lang) lang = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
     if (!theme) { theme = sun.theme; d.dataset.sky = sun.sky; }
     d.dataset.lang = lang; d.lang = lang; d.dataset.theme = theme;
+
+    // Weather: start with the last one we saved, if it is less than an hour old. script.js asks for a new one.
+    // ?weather=rain shows that weather and does not ask for the real one.
+    var qw = /[?&]weather=(clear|cloudy|thin|overcast|fog|drizzle|rain|downpour|storm)\b/.exec(q);
+    // { at: when we got it (ms), kind, rain: 'drizzle', 'rain', 'downpour' or 'storm' (only used when it rains),
+    //   clouds: % of normal clouds to show, wisps: % of high thin clouds to show, temp: °C }
+    window.weather = null;
+    window.WEATHER_MAX_AGE = 3600000; // one hour
+    if (qw) {
+      var amounts = { clear: [0, 0], cloudy: [50, 0], thin: [0, 100] }[qw[1]] || [100, 0]; // [clouds, wisps]
+      window.weather = { kind: /drizzle|downpour/.test(qw[1]) ? 'rain' : qw[1], rain: qw[1], clouds: amounts[0], wisps: amounts[1] };
+      d.dataset.weatherLocked = '';
+    } else {
+      try {
+        var saved = JSON.parse(localStorage.getItem('weather'));
+        if (saved && Date.now() - saved.at < window.WEATHER_MAX_AGE) window.weather = saved;
+      } catch (e) {}
+    }
+    if (window.weather) d.dataset.weather = window.weather.kind;
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +106,8 @@
     <circle cx="1430" cy="150" r="160" fill="url(#glow)"/>
     <circle class="orb" cx="1430" cy="150" r="30"/>
   </g>
+  <g class="lightning"></g>
+  <g class="wisps"></g>
   <g class="clouds"></g>
 </svg>
 
@@ -113,8 +134,11 @@
   <g class="city"></g>
 </svg>
 
+<!-- Rain, in front of the landscape and behind the text. Drawn by script.js -->
+<canvas class="rain" aria-hidden="true"></canvas>
+
 <nav class="controls">
-  <!-- Filled by script.js: the time in Mexico City, so visitors far away understand why the sky is dark or light -->
+  <!-- Filled by script.js: the time and temperature in Mexico City, so visitors far away understand why the sky is dark or light -->
   <span class="clock"><span lang="es"></span><span lang="en"></span></span>
   <button id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language"><span lang="es">English</span><span lang="en">Español</span></button>
 </nav>
@@ -153,8 +177,8 @@
 
   <footer>
     <div class="note">
-      <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl.</span>
-      <span lang="en">In the background: Iztaccíhuatl and Popocatépetl.</span>
+      <span lang="es">Al fondo, la Iztaccíhuatl y el Popocatépetl. Clima: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
+      <span lang="en">In the background: Iztaccíhuatl and Popocatépetl. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</span>
     </div>
   </footer>
 </main>
