@@ -221,7 +221,7 @@
   }
 
   function drawRain(time) {
-    var w = innerWidth, h = innerHeight, scale = Math.min(window.devicePixelRatio || 1, 2);
+    var w = rain.clientWidth, h = rain.clientHeight, scale = Math.min(window.devicePixelRatio || 1, 2);
     var pw = Math.round(w * scale), ph = Math.round(h * scale);
     if (rain.width !== pw || rain.height !== ph) { rain.width = pw; rain.height = ph; }
     var dt = Math.min((time - rainLast) / 1000, 0.05); // seconds; small after a pause, so drops do not jump
@@ -289,10 +289,11 @@
 
   // The sky is 1600 x 900 and fills the screen, so its sides or its top can be cut off.
   // Keep the sun and the moon (normally at 1430,150) inside the right edge and under the buttons.
+  var skySvg = document.querySelector('.sky');
   var sunAndMoon = document.querySelector('.sun-and-moon');
   function placeSunAndMoon() {
-    var scale = Math.max(innerWidth / 1600, innerHeight / 900);
-    var right = 800 + innerWidth / 2 / scale, top = 450 - innerHeight / 2 / scale;
+    var box = skySvg.getBoundingClientRect(), scale = Math.max(box.width / 1600, box.height / 900);
+    var right = 800 + box.width / 2 / scale, top = 450 - box.height / 2 / scale;
     var x = Math.min(1430, right - 65), y = Math.max(150, top + 60 / scale + 30);
     sunAndMoon.setAttribute('transform', 'translate(' + x.toFixed(0) + ',' + y.toFixed(0) + ')');
   }
