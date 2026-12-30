@@ -287,6 +287,18 @@
   fitLandscape();
   if (portrait.addEventListener) portrait.addEventListener('change', fitLandscape);
 
+  // The sky is 1600 x 900 and fills the screen, so its sides or its top can be cut off.
+  // Keep the sun and the moon (normally at 1430,150) inside the right edge and under the buttons.
+  var sunAndMoon = document.querySelector('.sun-and-moon');
+  function placeSunAndMoon() {
+    var scale = Math.max(innerWidth / 1600, innerHeight / 900);
+    var right = 800 + innerWidth / 2 / scale, top = 450 - innerHeight / 2 / scale;
+    var x = Math.min(1430, right - 65), y = Math.max(150, top + 60 / scale + 30);
+    sunAndMoon.setAttribute('transform', 'translate(' + x.toFixed(0) + ',' + y.toFixed(0) + ')');
+  }
+  placeSunAndMoon();
+  window.addEventListener('resize', placeSunAndMoon);
+
   // Day, night, sunrise and sunset change by themselves with the sun over Mexico City.
   function followSun() {
     if ('themeLocked' in d.dataset) return;
@@ -295,6 +307,23 @@
     d.dataset.theme = sun.theme;
     d.dataset.sky = sun.sky;
     if (changed) updateRain(); // the drops have another color at night
+  }
+
+  // The moon has its real shape, and it only shows while it is over the horizon in Mexico City.
+  // ?moon=7 shows the moon 7 days after new moon (0 = new, 7 = half, 15 = full, 22 = half), always up.
+  var moonLight = document.querySelector('.moon-light');
+  var moonDays = /[?&]moon=(\d{1,2})\b/.exec(location.search);
+  function followMoon() {
+    var sky = window.skyState(window.now());
+    var light = moonDays ? moonDays[1] / 29.53 * 2 * Math.PI : sky.light;
+    var up = moonDays || sky.moon.alt > 0.115; // 0.115°: the moment the top of the moon touches the horizon
+    d.dataset.moon = up ? 'up' : 'down';
+    // The right edge of the moon, and back along the line between light and dark (half of an ellipse).
+    // The edge is a bit bigger than the moon, which cuts it, so only the line in the middle looks soft.
+    var bend = Math.cos(light);
+    moonLight.setAttribute('d', 'M0,-34 A34,34 0 0 1 0,34 A' + Math.abs(30 * bend).toFixed(2) + ',34 0 0 ' + (bend > 0 ? 0 : 1) + ' 0,-34 Z');
+    // Light on the right while the moon grows, on the left while it shrinks, always a bit down
+    moonLight.setAttribute('transform', 'rotate(' + (Math.sin(light) >= 0 ? 20 : 160) + ')');
   }
 
   // A small clock next to the language button with the time and temperature in Mexico City.
@@ -371,6 +400,7 @@
 
   function update() {
     followSun();
+    followMoon();
     updateClock();
     followWeather();
   }

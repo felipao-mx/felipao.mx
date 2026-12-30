@@ -3,6 +3,7 @@
   --sky-top: #8fc0e8;
   --sky-bottom: #f4e4cf;
   --orb: #fff3d6;
+  --moon: #e9ecf5;
   --ridge-far: #b9c4d4;
   --izta: #8d9bb4;
   --popo: #7e8eaa;
@@ -24,7 +25,7 @@
 [data-theme="night"] {
   --sky-top: #0a1230;
   --sky-bottom: #2c3760;
-  --orb: #e9ecf5;
+  --orb-opacity: 0;
   --ridge-far: #27314f;
   --izta: #212a45;
   --popo: #1d2641;
@@ -65,7 +66,6 @@
 [data-theme="night"][data-sky="dawn"] {
   --sky-top: #1e2b5a;
   --sky-bottom: #e7a07c;
-  --orb-opacity: 0;
   --glow: rgba(255, 168, 108, 0.45);
   --orb-y: 330px;
   --ridge-far: #3d3e64;
@@ -108,7 +108,7 @@
 /* ---------- weather ----------
    Bad weather mixes gray into the colors above, so it works at any time of the day.
    --gloom: how much gray in the sky. --haze: how much in the volcanoes (far away).
-   --haze-near: how much in the hills and the city. --clear: 1 shows the sun and stars, 0 hides them. */
+   --haze-near: how much in the hills and the city. --clear: 1 shows the sun, moon and stars, 0 hides them. */
 :root {
   --gray: #b4bec8;
   --cloud-gray: rgba(126, 139, 153, 0.55);
@@ -175,6 +175,16 @@ body {
 .sky *, .landscape * { transition: fill 0.6s, stop-color 0.6s; }
 .orb { fill: var(--orb); opacity: var(--orb-opacity, 1); transition: fill 0.6s, opacity 0.6s; }
 .sun { transform: translateY(var(--orb-y, 0px)); opacity: var(--clear); transition: transform 1.5s ease, opacity 0.6s; }
+/* Phones and tablets held upright: the sun stays next to the name, also at sunrise, so it is never behind the text */
+@media (orientation: portrait) {
+  .sun { transform: none; }
+}
+.moon { opacity: 0; transition: opacity 1.5s; }
+[data-theme="night"][data-moon="up"] .moon { opacity: var(--clear); }
+.moon-light { fill: var(--moon); }
+.moon-spots { fill: #1a2448; opacity: 0.13; }
+/* The dark part: the color of the sky behind it, a bit lighter. It is solid, so no star shines through the moon */
+.moon-dark { fill: color-mix(in srgb, var(--moon) 5%, color-mix(in srgb, var(--sky-bottom) 17%, var(--sky-top))); }
 .glow-in { stop-color: var(--glow, transparent); }
 .glow-out { stop-color: var(--glow, transparent); stop-opacity: 0; }
 /* Each part sets its color (--paint), and one rule mixes in the gray. --mist: how much, if not --haze */
